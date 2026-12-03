@@ -25,12 +25,9 @@ using Result = std::expected<T, RunnerError>;
 
 constexpr auto describe(const RunnerError error) -> std::string_view {
     switch (error) {
-    case RunnerError::Usage:
-        return "Usage: aoc2026 <day>";
-    case RunnerError::InvalidDay:
-        return "Invalid day. Day must be between 1 and 25.";
-    case RunnerError::InputNotFound:
-        return "Failed to open input file.";
+    case RunnerError::Usage:         return "Usage: aoc2026 <day>";
+    case RunnerError::InvalidDay:    return "Invalid day. Day must be between 1 and 25.";
+    case RunnerError::InputNotFound: return "Failed to open input file.";
     }
     return "Unknown error";
 }

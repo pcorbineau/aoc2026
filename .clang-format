@@ -93,6 +93,8 @@ InsertBraces: true
 AllowShortBlocksOnASingleLine: Always
 AllowShortIfStatementsOnASingleLine: WithoutElse
 AllowShortLoopsOnASingleLine: true
+# `case 1: return "one";` stays on one line when it fits
+AllowShortCaseLabelsOnASingleLine: true
 
 # ---------------------------------------------------------------------------
 # Pointers and references bind to the type
