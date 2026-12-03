@@ -20,6 +20,9 @@ using Day = aoc2026::u8;
 
 enum class RunnerError : aoc2026::u8 { Usage, InvalidDay, InputNotFound };
 
+template <typename T>
+using Result = std::expected<T, RunnerError>;
+
 constexpr auto describe(const RunnerError error) -> std::string_view {
     switch (error) {
     case RunnerError::Usage:
@@ -32,9 +35,7 @@ constexpr auto describe(const RunnerError error) -> std::string_view {
     return "Unknown error";
 }
 
-inline auto parse_args(const std::span<const char* const> args) -> std::expected<
-    Day,
-    RunnerError> {
+inline auto parse_args(const std::span<const char* const> args) -> Result<Day> {
     if (args.size() != 2) { return std::unexpected{RunnerError::Usage}; }
     const std::string_view arg{args.back()};
     Day                    day{};
@@ -47,9 +48,7 @@ inline auto parse_args(const std::span<const char* const> args) -> std::expected
     return day;
 }
 
-inline auto loading_input_file(const Day day) -> std::expected<
-    std::string,
-    RunnerError> {
+inline auto loading_input_file(const Day day) -> Result<std::string> {
     const auto input_file = std::format(AOC_INPUTS_DIR "/{:02}.txt", day);
 
     std::ifstream file(input_file);
@@ -86,10 +85,10 @@ struct Solver {
         }                                                                                          \
     };
 
-using SolverFn = auto (*)(
+using SolverFn = std::string (*)(
     Part,
     std::string_view
-) -> std::string;
+);
 
 // Variable template so it is only instantiated where it is used (in main),
 // after every AOC_DAY specialization has been declared.
