@@ -25,20 +25,17 @@ using Result = std::expected<T, RunnerError>;
 
 constexpr auto describe(const RunnerError error) -> std::string_view {
     switch (error) {
-    case RunnerError::Usage:
-        return "Usage: aoc2026 <day>";
-    case RunnerError::InvalidDay:
-        return "Invalid day. Day must be between 1 and 25.";
-    case RunnerError::InputNotFound:
-        return "Failed to open input file.";
+    case RunnerError::Usage:         return "Usage: aoc2026 <day>";
+    case RunnerError::InvalidDay:    return "Invalid day. Day must be between 1 and 25.";
+    case RunnerError::InputNotFound: return "Failed to open input file.";
     }
     return "Unknown error";
 }
 
 inline auto parse_args(const std::span<const char* const> args) -> Result<Day> {
     if (args.size() != 2) { return std::unexpected{RunnerError::Usage}; }
-    const std::string_view arg{args.back()};
-    Day                    day{};
+    const auto arg = std::string_view{args.back()};
+    auto       day = Day{};
     const auto [ptr, ec]
         = std::from_chars(std::to_address(arg.begin()), std::to_address(arg.end()), day);
     if (ec != std::errc{} or ptr != std::to_address(arg.end()) or day < 1 or day > 25) {
