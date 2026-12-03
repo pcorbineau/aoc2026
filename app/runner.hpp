@@ -55,21 +55,23 @@ inline auto loading_input_file(const Day day) -> std::expected<std::string, Runn
     return std::string{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
-enum class Part { One = 1, Two = 2 };
+enum class Part : aoc2026::u8 { One = 1, Two = 2 };
 
 // Primary template: any day without a dedicated specialization is
 // unimplemented.
 template <Day N>
 struct Solver {
     auto operator()(
-        Part,
-        std::string_view
+        [[maybe_unused]] Part             part,
+        [[maybe_unused]] std::string_view input
     ) const -> std::string {
-        return "unimplemented";
+        return std::string{"unimplemented"};
     }
 };
 
 // Registers a day: AOC_DAY(1, day01) maps day 1 to aoc2026::day01::part1/part2.
+// A macro is needed to splice the namespace name.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define AOC_DAY(N, NS)                                                                             \
     template <>                                                                                    \
     struct Solver<N> {                                                                             \
