@@ -5,12 +5,11 @@
 
 #include <array>
 #include <charconv>
+#include <expected>
 #include <format>
 #include <fstream>
 #include <iterator>
 #include <memory>
-#include <expected>
-#include <print>
 #include <span>
 #include <string>
 #include <string_view>
@@ -23,17 +22,20 @@ enum class RunnerError : aoc2026::u8 { Usage, InvalidDay, InputNotFound };
 
 constexpr auto describe(const RunnerError error) -> std::string_view {
     switch (error) {
-        case RunnerError::Usage: return "Usage: aoc2026 <day>";
-        case RunnerError::InvalidDay: return "Invalid day. Day must be between 1 and 25.";
-        case RunnerError::InputNotFound: return "Failed to open input file.";
+    case RunnerError::Usage:
+        return "Usage: aoc2026 <day>";
+    case RunnerError::InvalidDay:
+        return "Invalid day. Day must be between 1 and 25.";
+    case RunnerError::InputNotFound:
+        return "Failed to open input file.";
     }
     return "Unknown error";
 }
 
-inline auto parse_args(const std::span<const char* const> args) -> std::expected<Day, RunnerError> {
-    if (args.size() != 2) {
-        return std::unexpected{RunnerError::Usage};
-    }
+inline auto parse_args(const std::span<const char* const> args) -> std::expected<
+    Day,
+    RunnerError> {
+    if (args.size() != 2) { return std::unexpected{RunnerError::Usage}; }
     const std::string_view arg{args.back()};
     Day                    day{};
     const auto [ptr, ec]
@@ -45,13 +47,13 @@ inline auto parse_args(const std::span<const char* const> args) -> std::expected
     return day;
 }
 
-inline auto loading_input_file(const Day day) -> std::expected<std::string, RunnerError> {
+inline auto loading_input_file(const Day day) -> std::expected<
+    std::string,
+    RunnerError> {
     const auto input_file = std::format(AOC_INPUTS_DIR "/{:02}.txt", day);
 
     std::ifstream file(input_file);
-    if (!file.is_open()) {
-        return std::unexpected{RunnerError::InputNotFound};
-    }
+    if (!file.is_open()) { return std::unexpected{RunnerError::InputNotFound}; }
     return std::string{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
