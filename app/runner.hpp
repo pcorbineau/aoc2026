@@ -4,60 +4,76 @@
 #include <aoc2026/types.hpp>
 
 #include <array>
-#include <cstring>
+#include <charconv>
+#include <expected>
 #include <format>
 #include <fstream>
-#include <print>
+#include <iterator>
+#include <memory>
+#include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 
 using Day = aoc2026::u8;
 
-inline auto parse_args(
-    const int         argc,
-    const char* const argv[]
-) -> Day {
-    if (argc != 2) {
-        std::println("Usage: {} <day>", argv[0]);
-        std::exit(1);
+enum class RunnerError : aoc2026::u8 { Usage, InvalidDay, InputNotFound };
+
+constexpr auto describe(const RunnerError error) -> std::string_view {
+    switch (error) {
+    case RunnerError::Usage:
+        return "Usage: aoc2026 <day>";
+    case RunnerError::InvalidDay:
+        return "Invalid day. Day must be between 1 and 25.";
+    case RunnerError::InputNotFound:
+        return "Failed to open input file.";
     }
-    Day day{};
-    std::from_chars(argv[1], argv[1] + std::strlen(argv[1]), day);
-    if (day < 1 or day > 25) {
-        std::println("Invalid day: {}. Day must be between 1 and 25.", day);
-        std::exit(1);
+    return "Unknown error";
+}
+
+inline auto parse_args(const std::span<const char* const> args) -> std::expected<
+    Day,
+    RunnerError> {
+    if (args.size() != 2) { return std::unexpected{RunnerError::Usage}; }
+    const std::string_view arg{args.back()};
+    Day                    day{};
+    const auto [ptr, ec]
+        = std::from_chars(std::to_address(arg.begin()), std::to_address(arg.end()), day);
+    if (ec != std::errc{} or ptr != std::to_address(arg.end()) or day < 1 or day > 25) {
+        return std::unexpected{RunnerError::InvalidDay};
     }
 
     return day;
 }
 
-inline auto loading_input_file(const Day day) -> std::string {
+inline auto loading_input_file(const Day day) -> std::expected<
+    std::string,
+    RunnerError> {
     const auto input_file = std::format(AOC_INPUTS_DIR "/{:02}.txt", day);
 
     std::ifstream file(input_file);
-    if (!file.is_open()) {
-        std::println("Failed to open input file: {}", input_file);
-        std::exit(1);
-    }
+    if (!file.is_open()) { return std::unexpected{RunnerError::InputNotFound}; }
     return std::string{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
-enum class Part { One = 1, Two = 2 };
+enum class Part : aoc2026::u8 { One = 1, Two = 2 };
 
 // Primary template: any day without a dedicated specialization is
 // unimplemented.
 template <Day N>
 struct Solver {
     auto operator()(
-        Part,
-        std::string_view
+        [[maybe_unused]] Part             part,
+        [[maybe_unused]] std::string_view input
     ) const -> std::string {
-        return "unimplemented";
+        return std::string{"unimplemented"};
     }
 };
 
 // Registers a day: AOC_DAY(1, day01) maps day 1 to aoc2026::day01::part1/part2.
+// A macro is needed to splice the namespace name.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define AOC_DAY(N, NS)                                                                             \
     template <>                                                                                    \
     struct Solver<N> {                                                                             \
