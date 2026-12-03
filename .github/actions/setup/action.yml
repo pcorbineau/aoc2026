@@ -1,0 +1,88 @@
+name: Setup
+description: Install Conan dependencies, ccache and restore the cached puzzle inputs
+
+inputs:
+  aoc-session:
+    description: Advent of Code session cookie, used to download missing inputs
+    required: false
+    default: ""
+  ccache-key:
+    description: Name of the ccache cache, one per job
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Restore GCC packages
+      id: gcc-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/apt-archives-gcc
+        key: apt-${{ runner.os }}-gcc${{ env.GCC_VERSION }}
+
+    - name: Install GCC
+      shell: bash
+      run: |
+        mkdir -p ~/apt-archives-gcc/partial
+        sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
+        sudo apt-get install --yes -o Dir::Cache::Archives="$HOME/apt-archives-gcc" g++-${GCC_VERSION}
+        sudo chown -R "$USER" ~/apt-archives-gcc
+
+    - name: Save GCC packages
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/apt-archives-gcc
+        key: ${{ steps.gcc-cache.outputs.cache-primary-key }}
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+        cache: pip
+        cache-dependency-path: .github/ci-requirements.txt
+
+    - name: Install Python tools
+      shell: bash
+      run: |
+        pip install -r .github/ci-requirements.txt
+        conan profile detect --force
+
+    # Restore and save separately: Catch2 is kept even if a later step fails
+    - name: Restore Conan packages
+      id: conan-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.conan2/p
+        key: conan-${{ runner.os }}-${{ env.CXX }}-${{ hashFiles('conanfile.txt', '.github/ci-requirements.txt') }}
+
+    - name: Install dependencies
+      shell: bash
+      run: conan install . --settings=build_type=Debug --settings=compiler.cppstd=23 --build=missing
+
+    - name: Save Conan packages
+      if: steps.conan-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.conan2/p
+        key: ${{ steps.conan-cache.outputs.cache-primary-key }}
+
+    - uses: hendrikmuhs/ccache-action@v1.2.26
+      with:
+        key: ${{ inputs.ccache-key }}-${{ env.CXX }}
+        max-size: 500M
+
+    # Inputs are downloaded once per set of days, not on every run (AoC asks to limit requests)
+    - uses: actions/cache@v6
+      with:
+        path: build/Debug/inputs
+        key: aoc-inputs-${{ hashFiles('libs/day*/CMakeLists.txt') }}
+        restore-keys: aoc-inputs-
+
+    - name: Export build settings
+      shell: bash
+      env:
+        AOC_SESSION: ${{ inputs.aoc-session }}
+      run: |
+        echo "AOC_SESSION=${AOC_SESSION}" >> "$GITHUB_ENV"
+        echo "AOC_USER_AGENT=github.com/${GITHUB_REPOSITORY} CI" >> "$GITHUB_ENV"
+        echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
