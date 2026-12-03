@@ -24,9 +24,16 @@ aoc_add_input_headers(inputs 2026 ${days})
 
 # The days static_assert their answers on the full puzzle input, which needs
 # more compile-time evaluation than the compilers allow by default
-target_compile_options(
-    inputs
-    INTERFACE
-        $<$<CXX_COMPILER_ID:GNU>:-fconstexpr-ops-limit=4294967296>
-        $<$<CXX_COMPILER_ID:Clang>:-fconstexpr-steps=4294967295>
-)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    target_compile_options(inputs INTERFACE /constexpr:steps4294967295)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND MSVC)
+    # clang-cl
+    target_compile_options(inputs INTERFACE /clang:-fconstexpr-steps=4294967295)
+else()
+    target_compile_options(
+        inputs
+        INTERFACE
+            $<$<CXX_COMPILER_ID:GNU>:-fconstexpr-ops-limit=4294967296>
+            $<$<CXX_COMPILER_ID:Clang,AppleClang>:-fconstexpr-steps=4294967295>
+    )
+endif()
