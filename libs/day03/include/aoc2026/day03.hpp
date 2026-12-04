@@ -214,17 +214,6 @@ inline constexpr auto expected_thirty_squares = Result{30};
 inline constexpr auto expected_six_squares    = Result{6};
 inline constexpr auto expected_196_squares    = Result{196};
 
-static_assert(part1(input_p1_1) == expected_one_square);
-static_assert(part1(input_p1_2) == expected_one_square);
-static_assert(part1(input_p1_3) == expected_one_square);
-static_assert(part1(input_p1_4) == expected_one_square);
-static_assert(part1(input_p1_5) == expected_two_squares);
-static_assert(part1(input_p1_6) == expected_two_squares);
-static_assert(part1(input_p1_7) == expected_two_squares);
-static_assert(part1(input_p1_8) == expected_two_squares);
-static_assert(part1(input_p1_9) == expected_five_squares);
-static_assert(part1(input_p1_10) == expected_thirty_squares);
-
 inline constexpr auto input_p2_1 = R"(#...#
 .....
 .....
@@ -281,21 +270,9 @@ inline constexpr auto input_p2_8 = R"(#######
 #######
 #######
 )";
-static_assert(part2(input_p2_1) == expected_one_square);
-static_assert(part2(input_p2_2) == expected_one_square);
-static_assert(part2(input_p2_3) == expected_one_square);
-static_assert(part2(input_p2_4) == expected_one_square);
-static_assert(part2(input_p2_5) == expected_six_squares);
-static_assert(part2(input_p2_6) == expected_six_squares);
-static_assert(part2(input_p2_7) == expected_five_squares);
-static_assert(part2(input_p2_8) == expected_196_squares);
 
 inline constexpr auto puzzle_expected_p1 = Result{322};
 inline constexpr auto puzzle_expected_p2 = Result{1281};
-#ifdef AOC2026_PUZZLE_STATIC_ASSERT
-static_assert(part1(inputs::day03) == puzzle_expected_p1);
-static_assert(part2(inputs::day03) == puzzle_expected_p2);
-#endif
 } // namespace tests
 
 } // namespace aoc2026::day03

@@ -35,12 +35,3 @@ else()
             -Wconversion
     )
 endif()
-
-option(
-    AOC2026_PUZZLE_STATIC_ASSERT
-    "Enable compile-time static_assert checks against the real puzzle inputs"
-    OFF
-)
-if(AOC2026_PUZZLE_STATIC_ASSERT)
-    target_compile_definitions(core INTERFACE AOC2026_PUZZLE_STATIC_ASSERT)
-endif()

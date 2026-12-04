@@ -5,6 +5,9 @@
 using namespace aoc2026;
 using namespace aoc2026::{{name}};
 
+static_assert(part1(tests::input) == tests::expected_result_p1);
+static_assert(part2(tests::input) == tests::expected_result_p2);
+
 TEST_CASE("{{name}} : part1", "[{{name}}]") {
   CHECK(part1(tests::input) == tests::expected_result_p1);
 }

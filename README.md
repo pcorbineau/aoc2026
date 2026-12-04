@@ -44,13 +44,13 @@ Example for day 2 (replace `02` / `2` with the day you're adding).
      constexpr auto part2(std::string_view input) -> Result;
      ```
 
-     Put the puzzle's example in a nested `tests` namespace with `static_assert`s, as in `day01.hpp`, so it's checked at compile time.
+     Put the puzzle's example input and expected answers in a nested `tests` namespace, as in `day01.hpp`.
 
 2. **Register it in `libs/`**:
    - `libs/CMakeLists.txt`: add `add_subdirectory(day02)` and add `day02` to the `days` link list.
    - `libs/include/aoc2026/days.hpp`: add `#include <aoc2026/day02.hpp>`.
 
-3. **Add tests**: create `libs/tests/day02_test.cpp` (based on `day01_test.cpp`), then in `libs/tests/CMakeLists.txt` add it to the sources of `aoc2026-tests` and link `day02`.
+3. **Add tests**: create `libs/tests/day02_test.cpp` (based on `day01_test.cpp`), with `static_assert`s on the examples so they're checked at compile time, then in `libs/tests/CMakeLists.txt` add it to the sources of `aoc2026-tests` and link `day02`.
 
 4. **Wire it into the app**:
    - `app/CMakeLists.txt`: add `aoc_download_input(2026 2)` so the input is downloaded.

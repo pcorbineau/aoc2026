@@ -113,8 +113,7 @@ def main() -> None:
 
     print(
         f"\nDone. Re-run `cmake --preset <preset-name>` to download the input for day {day}.\n"
-        f"Once solved, uncomment the puzzle input checks in {name}.hpp and {name}_test.cpp.\n"
-        f"The static_assert checks only run with -DAOC2026_PUZZLE_STATIC_ASSERT=ON."
+        f"Once solved, uncomment the puzzle input checks in {name}.hpp and {name}_test.cpp."
     )
 
 

@@ -5,6 +5,9 @@
 using namespace aoc2026;
 using namespace aoc2026::day01;
 
+static_assert(part1(tests::input) == tests::expected_result_p1);
+static_assert(part2(tests::input) == tests::expected_result_p2);
+
 TEST_CASE("day01 : parse input", "[day01]") {
     // NOLINTBEGIN(readability-trailing-comma): kept compact on two lines
     auto expected = std::vector<Result>{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43,

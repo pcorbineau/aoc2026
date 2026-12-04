@@ -17,16 +17,10 @@ namespace tests {
 inline constexpr auto input = R"()";
 inline constexpr auto expected_result_p1 = Result{0};
 inline constexpr auto expected_result_p2 = Result{0};
-static_assert(part1(input) == expected_result_p1);
-static_assert(part2(input) == expected_result_p2);
 
 // Uncomment once the puzzle answers are known
 // inline constexpr auto puzzle_expected_p1 = Result{0};
 // inline constexpr auto puzzle_expected_p2 = Result{0};
-#ifdef AOC2026_PUZZLE_STATIC_ASSERT
-// static_assert(part1(inputs::{{name}}) == puzzle_expected_p1);
-// static_assert(part2(inputs::{{name}}) == puzzle_expected_p2);
-#endif
 } // namespace tests
 
 } // namespace aoc2026::{{name}}

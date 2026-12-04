@@ -35,9 +35,6 @@ Checks:
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/libs/.*'
 FormatStyle: file
-# GCC-only flag from libs/inputs, unknown to clang
-RemovedArgs:
-  - -fconstexpr-ops-limit=4294967296
 
 # ---------------------------------------------------------------------------
 # Options

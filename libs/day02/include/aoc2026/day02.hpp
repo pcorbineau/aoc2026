@@ -67,11 +67,6 @@ inline constexpr auto expected_result_p1_2 = Result{11};
 inline constexpr auto expected_result_p1_3 = Result{30};
 inline constexpr auto expected_result_p1_4 = Result{35};
 
-static_assert(part1(input_1_1) == expected_result_p1_1);
-static_assert(part1(input_1_2) == expected_result_p1_2);
-static_assert(part1(input_1_3) == expected_result_p1_3);
-static_assert(part1(input_1_4) == expected_result_p1_4);
-
 inline constexpr auto input_2_1 = R"(rybryb)";
 inline constexpr auto input_2_2 = R"(vrvbvg)";
 inline constexpr auto input_2_3 = R"(groovyyoyo)";
@@ -84,15 +79,6 @@ inline constexpr auto expected_result_p2_4 = Result{103};
 
 inline constexpr auto puzzle_expected_p1 = Result{3368};
 inline constexpr auto puzzle_expected_p2 = Result{5629};
-#ifdef AOC2026_PUZZLE_STATIC_ASSERT
-static_assert(part1(inputs::day02) == puzzle_expected_p1);
-static_assert(part2(inputs::day02) == puzzle_expected_p2);
-#endif
-
-static_assert(part2(input_2_1) == expected_result_p2_1);
-static_assert(part2(input_2_2) == expected_result_p2_2);
-static_assert(part2(input_2_3) == expected_result_p2_3);
-static_assert(part2(input_2_4) == expected_result_p2_4);
 
 } // namespace tests
 
