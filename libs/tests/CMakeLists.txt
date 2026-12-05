@@ -9,6 +9,7 @@ target_sources(
         ${CMAKE_CURRENT_SOURCE_DIR}/day02_test.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/day03_test.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/day04_test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/day05_test.cpp
 )
 target_link_libraries(
     aoc2026-tests
@@ -18,6 +19,7 @@ target_link_libraries(
         day02
         day03
         day04
+        day05
 )
 
 catch_discover_tests(aoc2026-tests)
