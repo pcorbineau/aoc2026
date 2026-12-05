@@ -12,6 +12,10 @@ if(CLANG_TIDY_EXE AND RUN_CLANG_TIDY_EXE)
         ${RUN_CLANG_TIDY_EXE}
         -clang-tidy-binary=${CLANG_TIDY_EXE}
         -p=${PROJECT_BINARY_DIR}
+        # GCC's constexpr limit flag is not understood by clang-tidy; translate
+        # it to the Clang equivalent so day 5's static_asserts still evaluate.
+        -removed-arg=-fconstexpr-ops-limit=4294967296
+        -extra-arg=-fconstexpr-steps=4294967295
         -quiet
         "${PROJECT_SOURCE_DIR}/(app|libs)/"
     )
