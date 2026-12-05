@@ -21,11 +21,11 @@ struct Instruction {
 };
 
 constexpr auto parse_number(std::string_view digits) -> u8 {
-    return static_cast<u8>(std::ranges::fold_left(
-        digits,
-        Result{0},
-        [](const Result value, const char digit) { return (value * 10) + (digit - '0'); }
-    ));
+    return static_cast<u8>(
+        std::ranges::fold_left(digits, Result{0}, [](const Result value, const char digit) {
+            return (value * 10) + (digit - '0');
+        })
+    );
 }
 
 constexpr auto replace_digits(
