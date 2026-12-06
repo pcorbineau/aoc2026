@@ -8,6 +8,7 @@
 #include <limits>
 #include <optional>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace aoc2026::day06 {
@@ -188,14 +189,14 @@ struct Orientation {
 };
 
 inline constexpr std::array<Orientation, 8> square_orientations = {
-    Orientation{1,  0,  0,  1 },
-    Orientation{1,  0,  0,  -1},
-    Orientation{-1, 0,  0,  1 },
-    Orientation{-1, 0,  0,  -1},
-    Orientation{0,  1,  1,  0 },
-    Orientation{0,  1,  -1, 0 },
-    Orientation{0,  -1, 1,  0 },
-    Orientation{0,  -1, -1, 0 },
+    Orientation{.xx = 1,  .xy = 0,  .yx = 0,  .yy = 1 },
+    Orientation{.xx = 1,  .xy = 0,  .yx = 0,  .yy = -1},
+    Orientation{.xx = -1, .xy = 0,  .yx = 0,  .yy = 1 },
+    Orientation{.xx = -1, .xy = 0,  .yx = 0,  .yy = -1},
+    Orientation{.xx = 0,  .xy = 1,  .yx = 1,  .yy = 0 },
+    Orientation{.xx = 0,  .xy = 1,  .yx = -1, .yy = 0 },
+    Orientation{.xx = 0,  .xy = -1, .yx = 1,  .yy = 0 },
+    Orientation{.xx = 0,  .xy = -1, .yx = -1, .yy = 0 },
 };
 
 constexpr auto apply_orientation(
@@ -224,23 +225,30 @@ constexpr auto place(
     };
 }
 
+// A light's reconstructed lattice position and its requested position.
+using PinnedCoordinates = std::pair<Coordinates, Coordinates>;
+
 // The three pinned lights determine exactly one rotation/reflection and
 // translation. Trying all eight symmetries avoids any orientation case analysis.
 constexpr auto find_placement(
-    Coordinates raw_first,
-    Coordinates raw_second,
-    Coordinates raw_third,
-    Coordinates target_first,
-    Coordinates target_second,
-    Coordinates target_third
+    const std::array<
+        PinnedCoordinates,
+        3>& pinned
 ) -> std::optional<Placement> {
+    const auto& [raw_first, target_first]   = pinned.at(0);
+    const auto& [raw_second, target_second] = pinned.at(1);
+    const auto& [raw_third, target_third]   = pinned.at(2);
+
     for (const auto& orientation : square_orientations) {
         const auto oriented_first = apply_orientation(orientation, raw_first);
         const auto translation    = Coordinates{
-            target_first.x - oriented_first.x,
-            target_first.y - oriented_first.y,
+               .x = target_first.x - oriented_first.x,
+               .y = target_first.y - oriented_first.y,
         };
-        const auto placement = Placement{orientation, translation};
+        const auto placement = Placement{
+            .orientation = orientation,
+            .translation = translation,
+        };
         if (place(raw_second, placement) == target_second
             and place(raw_third, placement) == target_third) {
             return placement;
@@ -273,25 +281,22 @@ constexpr auto build_lattice_coordinates(const GridGraph& graph) -> std::vector<
     const auto diameter    = breadth_first_distances(graph, origin, distances_from_origin, queue);
     const auto side_length = (diameter / 2) + 1;
 
-    auto second_corner = u16{0};
-    for (const auto corner : corners) {
-        if (corner != origin and distances_from_origin.at(corner) == side_length - 1) {
-            second_corner = corner;
-            break;
-        }
-    }
+    const auto second_corner_it
+        = std::ranges::find_if(corners, [origin, &distances_from_origin, side_length](u16 corner) {
+              return corner != origin and distances_from_origin.at(corner) == side_length - 1;
+          });
+    const auto second_corner = second_corner_it == corners.end() ? u16{0} : *second_corner_it;
     breadth_first_distances(graph, second_corner, distances_from_second, queue);
 
-    auto coordinates = std::vector<Coordinates>(light_count, Coordinates{0, 0});
+    auto coordinates = std::vector<Coordinates>(light_count, Coordinates{.x = 0, .y = 0});
     for (usize light = 0; light < light_count; ++light) {
         if (graph.light_present.at(light) == 0) { continue; }
 
         const auto from_origin = distances_from_origin.at(light);
         const auto from_second = distances_from_second.at(light);
-        coordinates.at(light)  = Coordinates{
-            (from_origin + from_second - (side_length - 1)) / 2,
-            (from_origin - from_second + (side_length - 1)) / 2,
-        };
+        const auto x           = (from_origin + from_second - (side_length - 1)) / 2;
+        const auto y           = (from_origin - from_second + (side_length - 1)) / 2;
+        coordinates.at(light)  = Coordinates{.x = x, .y = y};
     }
     return coordinates;
 }
@@ -318,14 +323,12 @@ constexpr auto locate_light(
     const auto graph       = build_grid_graph(manual);
     const auto coordinates = build_lattice_coordinates(graph);
 
-    const auto placement = find_placement(
-        coordinates.at(pins.first.light),
-        coordinates.at(pins.second.light),
-        coordinates.at(pins.third.light),
-        pins.first.target,
-        pins.second.target,
-        pins.third.target
-    );
+    const auto pinned = std::array<PinnedCoordinates, 3>{
+        PinnedCoordinates{coordinates.at(pins.first.light),  pins.first.target },
+        PinnedCoordinates{coordinates.at(pins.second.light), pins.second.target},
+        PinnedCoordinates{coordinates.at(pins.third.light),  pins.third.target },
+    };
+    const auto placement = find_placement(pinned);
     if (not placement) { return std::nullopt; }
     return place(coordinates.at(target_light), *placement);
 }
@@ -338,7 +341,8 @@ inline constexpr auto puzzle_orientation_pins = OrientationPins{
 
 // Part 2: coordinates of light 2026 once the grid is correctly oriented.
 constexpr auto part2(std::string_view input) -> Coordinates {
-    return locate_light(input, 2026, puzzle_orientation_pins).value();
+    return locate_light(input, 2026, puzzle_orientation_pins)
+        .value_or(Coordinates{.x = -1, .y = -1});
 }
 
 namespace tests {
@@ -369,12 +373,12 @@ inline constexpr auto puzzle_expected_p2 = Coordinates{.x = 27, .y = 54};
 
 template <>
 struct std::formatter<aoc2026::day06::Coordinates> {
-    constexpr auto parse(std::format_parse_context& context) { return context.begin(); }
+    static constexpr auto parse(std::format_parse_context& context) { return context.begin(); }
 
-    auto format(
+    static auto format(
         const aoc2026::day06::Coordinates& coordinates,
         std::format_context&               context
-    ) const {
+    ) {
         return std::format_to(context.out(), "{},{}", coordinates.x, coordinates.y);
     }
 };

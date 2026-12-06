@@ -68,8 +68,7 @@ TEST_CASE("day06 : part1", "[day06]") {
 TEST_CASE("day06 : part2 example", "[day06]") {
     const auto position
         = locate_light(tests::input, tests::example_target_light, tests::example_orientation_pins);
-    REQUIRE(position.has_value());
-    CHECK(*position == tests::example_expected_position);
+    CHECK(position == tests::example_expected_position);
 }
 
 TEST_CASE("day06 : puzzle input", "[day06][input]") {
