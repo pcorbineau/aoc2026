@@ -5,3 +5,4 @@
 #include <aoc2026/day03.hpp>
 #include <aoc2026/day04.hpp>
 #include <aoc2026/day05.hpp>
+#include <aoc2026/day06.hpp>

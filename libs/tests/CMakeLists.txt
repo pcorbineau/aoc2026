@@ -10,6 +10,7 @@ target_sources(
         ${CMAKE_CURRENT_SOURCE_DIR}/day03_test.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/day04_test.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/day05_test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/day06_test.cpp
 )
 target_link_libraries(
     aoc2026-tests
@@ -20,6 +21,7 @@ target_link_libraries(
         day03
         day04
         day05
+        day06
 )
 
 # Day 5's part-2 static_assert explores its whole reachable state space, which
