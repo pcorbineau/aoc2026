@@ -99,12 +99,12 @@ using InstructionList = std::vector<Instruction>;
 // threshold is fine here: coefficients are small fractions and coordinates are around 1e4.
 inline constexpr auto zero_epsilon = 1e-9;
 
-[[nodiscard]] constexpr auto is_zero(const f64 value) -> bool {
+[[nodiscard]] constexpr auto is_zero(const f64 value) noexcept -> bool {
     return -zero_epsilon < value and value < zero_epsilon;
 }
 
 // std::lround is not usable in constant expressions with every compiler.
-[[nodiscard]] constexpr auto round_to_i32(const f64 value) -> i32 {
+[[nodiscard]] constexpr auto round_to_i32(const f64 value) noexcept -> i32 {
     return static_cast<i32>(value < 0.0 ? value - 0.5 : value + 0.5);
 }
 
@@ -139,7 +139,7 @@ struct Equation {
         };
     }
 
-    constexpr void divide(const f64 divisor) {
+    constexpr void divide(const f64 divisor) noexcept {
         for (auto& term : terms) { term.second /= divisor; }
         constant = {.x = constant.x / divisor, .y = constant.y / divisor};
     }

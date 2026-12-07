@@ -17,7 +17,7 @@ using Side     = Point<i64>;
 
 enum class Rotation : u8 { GridAligned, Any };
 
-[[nodiscard]] constexpr auto is_tree(const char c) -> bool { return c == '#'; }
+[[nodiscard]] constexpr auto is_tree(const char c) noexcept -> bool { return c == '#'; }
 
 // The map, one row per line, every line terminated by '\n'
 struct Forest {
@@ -25,13 +25,13 @@ struct Forest {
     usize            width;
     usize            height;
 
-    [[nodiscard]] constexpr auto to_location(const usize map_index) const -> Location {
+    [[nodiscard]] constexpr auto to_location(const usize map_index) const noexcept -> Location {
         const auto i      = static_cast<i64>(map_index);
         const auto stride = static_cast<i64>(width) + 1;
         return {.x = i % stride, .y = i / stride};
     }
 
-    [[nodiscard]] constexpr auto to_map_index(const Location& location) const -> usize {
+    [[nodiscard]] constexpr auto to_map_index(const Location& location) const noexcept -> usize {
         return (static_cast<usize>(location.y) * (width + 1)) + static_cast<usize>(location.x);
     }
 

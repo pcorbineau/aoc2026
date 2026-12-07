@@ -44,7 +44,7 @@ template <std::integral T>
 template <std::integral T>
 constexpr auto to_integer = std::views::transform(parse_integer<T>);
 
-[[nodiscard]] constexpr auto strip(const std::string_view str) -> std::string_view {
+[[nodiscard]] constexpr auto strip(const std::string_view str) noexcept -> std::string_view {
     constexpr auto pattern = " \t\n\r\f\v";
     const auto     first   = str.find_first_not_of(pattern);
     if (first == std::string_view::npos) { return ""; }

@@ -121,7 +121,7 @@ inline constexpr std::array<Orientation, 8> square_orientations = {
 [[nodiscard]] constexpr auto apply_orientation(
     const Orientation& orientation,
     const Coordinates& point
-) -> Coordinates {
+) noexcept -> Coordinates {
     return {
         .x = (orientation.xx * point.x) + (orientation.xy * point.y),
         .y = (orientation.yx * point.x) + (orientation.yy * point.y),
@@ -136,7 +136,7 @@ struct Placement {
 [[nodiscard]] constexpr auto place(
     const Coordinates& point,
     const Placement&   placement
-) -> Coordinates {
+) noexcept -> Coordinates {
     return apply_orientation(placement.orientation, point) + placement.translation;
 }
 

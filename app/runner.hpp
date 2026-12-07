@@ -23,7 +23,7 @@ enum class RunnerError : aoc2026::u8 { Usage, InvalidDay, InputNotFound };
 template <typename T>
 using Result = std::expected<T, RunnerError>;
 
-[[nodiscard]] constexpr auto describe(const RunnerError error) -> std::string_view {
+[[nodiscard]] constexpr auto describe(const RunnerError error) noexcept -> std::string_view {
     switch (error) {
     case RunnerError::Usage:         return "Usage: aoc2026 <day>";
     case RunnerError::InvalidDay:    return "Invalid day. Day must be between 1 and 25.";

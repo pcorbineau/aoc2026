@@ -27,7 +27,7 @@ inline constexpr auto screen_state_count = static_cast<usize>(max_screen_value) 
 [[nodiscard]] constexpr auto replace_digits(
     const Result       value,
     const Instruction& replace
-) -> Result {
+) noexcept -> Result {
     // The screen is at most four digits wide. Leading zeros are not part of
     // the displayed number, so they must not be replaced (e.g. replacing 0 in
     // 0 must leave a single 0): only the displayed places are visited.
@@ -45,7 +45,7 @@ inline constexpr auto screen_state_count = static_cast<usize>(max_screen_value) 
 
 // Interpret the octal digits of `value` as a decimal number (99 -> 143).
 // Five octal digits cover every value the four-digit screen can hold.
-[[nodiscard]] constexpr auto as_octal_display(Result value) -> Result {
+[[nodiscard]] constexpr auto as_octal_display(Result value) noexcept -> Result {
     return (((value / 4096) % 8) * 10000)
          + (((value / 512) % 8) * 1000)
          + (((value / 64) % 8) * 100)
