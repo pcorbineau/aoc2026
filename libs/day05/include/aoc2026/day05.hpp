@@ -24,7 +24,7 @@ struct Instruction {
 inline constexpr auto max_screen_value   = Result{9999};
 inline constexpr auto screen_state_count = static_cast<usize>(max_screen_value) + 1;
 
-constexpr auto replace_digits(
+[[nodiscard]] constexpr auto replace_digits(
     const Result       value,
     const Instruction& replace
 ) -> Result {
@@ -45,7 +45,7 @@ constexpr auto replace_digits(
 
 // Interpret the octal digits of `value` as a decimal number (99 -> 143).
 // Five octal digits cover every value the four-digit screen can hold.
-constexpr auto as_octal_display(Result value) -> Result {
+[[nodiscard]] constexpr auto as_octal_display(Result value) -> Result {
     return (((value / 4096) % 8) * 10000)
          + (((value / 512) % 8) * 1000)
          + (((value / 64) % 8) * 100)
@@ -86,7 +86,7 @@ inline constexpr auto max_button_press = 3;
 
 using ButtonList = std::vector<Instruction>;
 
-constexpr auto parse_button(std::string_view button) -> Instruction {
+[[nodiscard]] constexpr auto parse_button(std::string_view button) -> Instruction {
     button = strip(button);
     if (button.starts_with("[*")) {
         return Instruction{
@@ -120,7 +120,7 @@ constexpr auto parse_button(std::string_view button) -> Instruction {
     return Instruction{.op = Operation::Nop};
 }
 
-constexpr auto parse_input(std::string_view input) -> ButtonList {
+[[nodiscard]] constexpr auto parse_input(std::string_view input) -> ButtonList {
     return split(input, ' ')
          | std::views::transform(parse_button)
          // Nop means "no press". Keeping it as a button would duplicate sequences,
@@ -132,7 +132,7 @@ constexpr auto parse_input(std::string_view input) -> ButtonList {
 }
 
 // Apply one button. A press that would overflow the four-digit screen is ignored.
-constexpr auto apply_button(
+[[nodiscard]] constexpr auto apply_button(
     Result             value,
     const Instruction& button
 ) -> Result {
@@ -147,7 +147,7 @@ constexpr auto apply_button(
 // A breadth-first search expands each reachable value exactly once, which is
 // better than repeatedly re-applying the buttons to values seen in earlier
 // rounds.
-constexpr auto sum_reachable(
+[[nodiscard]] constexpr auto sum_reachable(
     const ButtonList&        buttons,
     const std::optional<i32> max_presses
 ) -> Result {
@@ -165,10 +165,10 @@ constexpr auto sum_reachable(
     );
 }
 
-constexpr auto part1(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part1(std::string_view input) -> Result {
     return sum_reachable(parse_input(input), max_button_press);
 }
-constexpr auto part2(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part2(std::string_view input) -> Result {
     return sum_reachable(parse_input(input), std::nullopt);
 }
 

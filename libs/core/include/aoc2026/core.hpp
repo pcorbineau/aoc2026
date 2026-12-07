@@ -24,7 +24,7 @@ constexpr auto remove_empty
     = std::views::filter([](const std::string_view str) { return !str.empty(); });
 
 // Non-empty fields of `input` separated by `delimiter`, as string views.
-constexpr auto split(
+[[nodiscard]] constexpr auto split(
     const std::string_view input,
     const char             delimiter
 ) {
@@ -32,10 +32,10 @@ constexpr auto split(
 }
 
 // Non-empty lines of `input`, as string views.
-constexpr auto lines(const std::string_view input) { return split(input, '\n'); }
+[[nodiscard]] constexpr auto lines(const std::string_view input) { return split(input, '\n'); }
 
 template <std::integral T>
-constexpr auto parse_integer(const std::string_view str) -> T {
+[[nodiscard]] constexpr auto parse_integer(const std::string_view str) -> T {
     T value{};
     std::from_chars(std::to_address(str.begin()), std::to_address(str.end()), value);
     return value;
@@ -44,7 +44,7 @@ constexpr auto parse_integer(const std::string_view str) -> T {
 template <std::integral T>
 constexpr auto to_integer = std::views::transform(parse_integer<T>);
 
-constexpr auto strip(const std::string_view str) -> std::string_view {
+[[nodiscard]] constexpr auto strip(const std::string_view str) -> std::string_view {
     constexpr auto pattern = " \t\n\r\f\v";
     const auto     first   = str.find_first_not_of(pattern);
     if (first == std::string_view::npos) { return ""; }
@@ -55,7 +55,7 @@ constexpr auto strip(const std::string_view str) -> std::string_view {
 template <
     std::ranges::forward_range R,
     typename T>
-constexpr auto index_of(
+[[nodiscard]] constexpr auto index_of(
     const R& rng,
     const T& value
 ) -> usize {
@@ -64,12 +64,12 @@ constexpr auto index_of(
 }
 
 template <typename T = Result>
-constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
+[[nodiscard]] constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
     return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{0}, std::plus{});
 }
 
 template <typename T = Result>
-constexpr auto product(std::ranges::input_range auto&& rng) -> T {
+[[nodiscard]] constexpr auto product(std::ranges::input_range auto&& rng) -> T {
     return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{1}, std::multiplies{});
 }
 

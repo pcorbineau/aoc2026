@@ -20,7 +20,7 @@ struct DistanceResult {
     Position next_position;
 };
 
-constexpr auto distance(
+[[nodiscard]] constexpr auto distance(
     Position position,
     char     target
 ) -> DistanceResult {
@@ -32,7 +32,7 @@ constexpr auto distance(
     };
 }
 
-constexpr auto total_distance(std::string_view stripped_string) -> Result {
+[[nodiscard]] constexpr auto total_distance(std::string_view stripped_string) -> Result {
     if (stripped_string.empty()) { return 0; }
     const auto step = [](const auto& pair) {
         const auto [previous, current] = pair;
@@ -42,9 +42,11 @@ constexpr auto total_distance(std::string_view stripped_string) -> Result {
          + sum(stripped_string | std::views::pairwise | std::views::transform(step));
 }
 
-constexpr auto part1(std::string_view input) -> Result { return total_distance(strip(input)); }
+[[nodiscard]] constexpr auto part1(std::string_view input) -> Result {
+    return total_distance(strip(input));
+}
 
-constexpr auto part2(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part2(std::string_view input) -> Result {
     std::string stripped{strip(input)};
     // we want to rearrange the string so that it each character is in the max
     // distance from the previous one

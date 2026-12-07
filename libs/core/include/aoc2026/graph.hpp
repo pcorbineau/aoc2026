@@ -14,7 +14,7 @@ inline constexpr auto unreached = i32{-1};
 // Returns the number of steps from `source` to every node (`unreached` when the
 // node cannot be reached, or only beyond `max_depth` steps).
 template <typename NeighborsFn>
-constexpr auto bfs_distances(
+[[nodiscard]] constexpr auto bfs_distances(
     const usize              node_count,
     const NeighborsFn&       neighbors,
     const usize              source,

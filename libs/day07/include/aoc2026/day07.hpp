@@ -41,13 +41,13 @@ struct Instruction {
 };
 using InstructionList = std::vector<Instruction>;
 
-constexpr auto parse_signed(std::string_view str) -> i32 {
+[[nodiscard]] constexpr auto parse_signed(std::string_view str) -> i32 {
     if (str.starts_with('+')) { str.remove_prefix(1); }
     return parse_integer<i32>(str);
 }
 
 // Parses "X,Y" coordinates, accepting an explicit '+' sign.
-constexpr auto parse_point(const std::string_view coords) -> Point<i32> {
+[[nodiscard]] constexpr auto parse_point(const std::string_view coords) -> Point<i32> {
     const auto comma = coords.find(',');
     if (comma == std::string_view::npos) { return {}; }
     return {
@@ -57,7 +57,7 @@ constexpr auto parse_point(const std::string_view coords) -> Point<i32> {
 }
 
 // Lines that match none of the known forms parse to an empty Instruction, which is ignored.
-constexpr auto parse_line(std::string_view line) -> Instruction {
+[[nodiscard]] constexpr auto parse_line(std::string_view line) -> Instruction {
     line              = strip(line);
     const auto id_end = line.find(" is ");
     if (id_end == std::string_view::npos) { return {}; }
@@ -99,12 +99,12 @@ constexpr auto parse_line(std::string_view line) -> Instruction {
 // threshold is fine here: coefficients are small fractions and coordinates are around 1e4.
 inline constexpr auto zero_epsilon = 1e-9;
 
-constexpr auto is_zero(const f64 value) -> bool {
+[[nodiscard]] constexpr auto is_zero(const f64 value) -> bool {
     return -zero_epsilon < value and value < zero_epsilon;
 }
 
 // std::lround is not usable in constant expressions with every compiler.
-constexpr auto round_to_i32(const f64 value) -> i32 {
+[[nodiscard]] constexpr auto round_to_i32(const f64 value) -> i32 {
     return static_cast<i32>(value < 0.0 ? value - 0.5 : value + 0.5);
 }
 
@@ -155,7 +155,7 @@ struct EquationSystem {
     std::vector<std::string> names;
     std::vector<Equation>    equations;
 
-    constexpr auto index_of(const std::string_view name) -> usize {
+    [[nodiscard]] constexpr auto index_of(const std::string_view name) -> usize {
         const auto it = std::ranges::find(names, name);
         if (it != names.end()) { return static_cast<usize>(it - names.begin()); }
         names.emplace_back(name);
@@ -194,7 +194,7 @@ struct EquationSystem {
 };
 
 // Gauss-Jordan elimination, keeping every pivot equation fully reduced.
-constexpr auto eliminate(std::vector<Equation> equations) -> std::vector<Pivot> {
+[[nodiscard]] constexpr auto eliminate(std::vector<Equation> equations) -> std::vector<Pivot> {
     std::vector<Pivot> pivots;
     for (auto& equation : equations) {
         for (const auto& pivot : pivots) {
@@ -223,7 +223,7 @@ constexpr auto eliminate(std::vector<Equation> equations) -> std::vector<Pivot> 
 // Some locations (like X) are never defined directly and only appear on the right-hand side,
 // and some are defined several times, so following instructions forward is not enough. Treat
 // every instruction as a linear equation and solve the whole system instead.
-constexpr auto solve(
+[[nodiscard]] constexpr auto solve(
     const std::string_view id,
     const InstructionList& instructions
 ) -> Point<i32> {
@@ -243,14 +243,14 @@ constexpr auto solve(
     };
 }
 
-constexpr auto parse_instructions(const std::string_view input) -> InstructionList {
+[[nodiscard]] constexpr auto parse_instructions(const std::string_view input) -> InstructionList {
     return lines(input) | std::views::transform(parse_line) | std::ranges::to<InstructionList>();
 }
 
-constexpr auto part1(const std::string_view input) -> Point<i32> {
+[[nodiscard]] constexpr auto part1(const std::string_view input) -> Point<i32> {
     return solve(puzzle_p1_id_target, parse_instructions(input));
 }
-constexpr auto part2(const std::string_view input) -> Point<i32> {
+[[nodiscard]] constexpr auto part2(const std::string_view input) -> Point<i32> {
     return solve(puzzle_p2_id_target, parse_instructions(input));
 }
 

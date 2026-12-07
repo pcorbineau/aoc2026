@@ -23,7 +23,7 @@ enum class RunnerError : aoc2026::u8 { Usage, InvalidDay, InputNotFound };
 template <typename T>
 using Result = std::expected<T, RunnerError>;
 
-constexpr auto describe(const RunnerError error) -> std::string_view {
+[[nodiscard]] constexpr auto describe(const RunnerError error) -> std::string_view {
     switch (error) {
     case RunnerError::Usage:         return "Usage: aoc2026 <day>";
     case RunnerError::InvalidDay:    return "Invalid day. Day must be between 1 and 25.";
@@ -32,7 +32,7 @@ constexpr auto describe(const RunnerError error) -> std::string_view {
     return "Unknown error";
 }
 
-inline auto parse_args(const std::span<const char* const> args) -> Result<Day> {
+[[nodiscard]] inline auto parse_args(const std::span<const char* const> args) -> Result<Day> {
     if (args.size() != 2) { return std::unexpected{RunnerError::Usage}; }
     const auto arg = std::string_view{args.back()};
     auto       day = Day{};
@@ -45,7 +45,7 @@ inline auto parse_args(const std::span<const char* const> args) -> Result<Day> {
     return day;
 }
 
-inline auto loading_input_file(const Day day) -> Result<std::string> {
+[[nodiscard]] inline auto loading_input_file(const Day day) -> Result<std::string> {
     const auto input_file = std::format(AOC_INPUTS_DIR "/{:02}.txt", day);
 
     std::ifstream file(input_file);
