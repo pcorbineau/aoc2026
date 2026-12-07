@@ -8,6 +8,7 @@ AOC_DAY(3, day03)
 AOC_DAY(4, day04)
 AOC_DAY(5, day05)
 AOC_DAY(6, day06)
+AOC_DAY(7, day07)
 
 // NOLINTNEXTLINE(bugprone-exception-escape): an uncaught exception aborting is fine here
 auto main(
