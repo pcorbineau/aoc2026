@@ -17,7 +17,7 @@ using Side     = Point<i64>;
 
 enum class Rotation : u8 { GridAligned, Any };
 
-constexpr auto is_tree(const char c) -> bool { return c == '#'; }
+[[nodiscard]] constexpr auto is_tree(const char c) noexcept -> bool { return c == '#'; }
 
 // The map, one row per line, every line terminated by '\n'
 struct Forest {
@@ -25,13 +25,13 @@ struct Forest {
     usize            width;
     usize            height;
 
-    [[nodiscard]] constexpr auto to_location(const usize map_index) const -> Location {
+    [[nodiscard]] constexpr auto to_location(const usize map_index) const noexcept -> Location {
         const auto i      = static_cast<i64>(map_index);
         const auto stride = static_cast<i64>(width) + 1;
         return {.x = i % stride, .y = i / stride};
     }
 
-    [[nodiscard]] constexpr auto to_map_index(const Location& location) const -> usize {
+    [[nodiscard]] constexpr auto to_map_index(const Location& location) const noexcept -> usize {
         return (static_cast<usize>(location.y) * (width + 1)) + static_cast<usize>(location.x);
     }
 
@@ -54,12 +54,12 @@ struct Forest {
     }
 };
 
-constexpr auto parse_input(const std::string_view input) -> Forest {
+[[nodiscard]] constexpr auto parse_input(const std::string_view input) -> Forest {
     const auto width = index_of(input, '\n');
     return {.map = input, .width = width, .height = input.size() / (width + 1)};
 }
 
-constexpr auto forms_square(
+[[nodiscard]] constexpr auto forms_square(
     const Forest&   forest,
     const Location& first_corner,
     const Side&     side
@@ -73,7 +73,7 @@ constexpr auto forms_square(
 }
 
 // Each square has exactly one side with dx > 0 and dy >= 0, so it is counted once.
-constexpr auto count_squares_from(
+[[nodiscard]] constexpr auto count_squares_from(
     const Forest&                     forest,
     const Location&                   first_corner,
     std::ranges::forward_range auto&& next_trees,
@@ -91,7 +91,7 @@ constexpr auto count_squares_from(
     return static_cast<Result>(std::ranges::count_if(candidates, closes_square));
 }
 
-constexpr auto count_squares(
+[[nodiscard]] constexpr auto count_squares(
     std::string_view input,
     const Rotation   rotation
 ) -> Result {
@@ -106,11 +106,11 @@ constexpr auto count_squares(
     return sum(trees | std::views::enumerate | std::views::transform(squares_from));
 }
 
-constexpr auto part1(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part1(std::string_view input) -> Result {
     return count_squares(input, Rotation::GridAligned);
 }
 
-constexpr auto part2(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part2(std::string_view input) -> Result {
     return count_squares(input, Rotation::Any);
 }
 

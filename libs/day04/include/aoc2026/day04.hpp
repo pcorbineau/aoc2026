@@ -14,7 +14,7 @@ inline constexpr auto illegible = '?';
 
 // Positions with the same index % length must share one known color
 template <std::ranges::forward_range R>
-constexpr auto is_printable_with(
+[[nodiscard]] constexpr auto is_printable_with(
     const R&    barcode,
     const usize length
 ) -> bool {
@@ -29,7 +29,7 @@ constexpr auto is_printable_with(
 }
 
 template <std::ranges::forward_range R>
-constexpr auto fewest_instructions(const R& barcode) -> Result {
+[[nodiscard]] constexpr auto fewest_instructions(const R& barcode) -> Result {
     const auto size = static_cast<usize>(std::ranges::distance(barcode));
     if (size == 0) { return 0; }
     return static_cast<Result>(
@@ -39,13 +39,13 @@ constexpr auto fewest_instructions(const R& barcode) -> Result {
     );
 }
 
-constexpr auto part1(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part1(std::string_view input) -> Result {
     return sum(lines(input) | std::views::transform([](const std::string_view barcode) {
                    return fewest_instructions(barcode);
                }));
 }
 
-constexpr auto part2(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part2(std::string_view input) -> Result {
     auto barcode = std::string{input};
     std::erase(barcode, '\n');
     return fewest_instructions(barcode);

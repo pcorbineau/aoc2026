@@ -12,24 +12,24 @@ struct Point {
 
     constexpr auto operator<=>(const Point&) const = default;
 
-    friend constexpr auto operator+(
+    [[nodiscard]] friend constexpr auto operator+(
         const Point& lhs,
         const Point& rhs
-    ) -> Point {
+    ) noexcept -> Point {
         return {.x = lhs.x + rhs.x, .y = lhs.y + rhs.y};
     }
 
-    friend constexpr auto operator-(
+    [[nodiscard]] friend constexpr auto operator-(
         const Point& lhs,
         const Point& rhs
-    ) -> Point {
+    ) noexcept -> Point {
         return {.x = lhs.x - rhs.x, .y = lhs.y - rhs.y};
     }
 };
 
 // The displacement turned by a quarter turn: (x, y) -> (-y, x).
 template <typename T>
-constexpr auto quarter_turn(const Point<T>& point) -> Point<T> {
+[[nodiscard]] constexpr auto quarter_turn(const Point<T>& point) noexcept -> Point<T> {
     return {.x = -point.y, .y = point.x};
 }
 
@@ -37,7 +37,9 @@ constexpr auto quarter_turn(const Point<T>& point) -> Point<T> {
 
 template <typename T>
 struct std::formatter<aoc2026::Point<T>> {
-    static constexpr auto parse(std::format_parse_context& context) { return context.begin(); }
+    static constexpr auto parse(std::format_parse_context& context) noexcept {
+        return context.begin();
+    }
 
     static auto format(
         const aoc2026::Point<T>& point,

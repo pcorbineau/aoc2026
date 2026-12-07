@@ -30,7 +30,7 @@ struct WireList {
     constexpr auto       operator==(const WireList&) const -> bool = default;
 };
 
-constexpr auto parse_wire_list(std::string_view line) -> WireList {
+[[nodiscard]] constexpr auto parse_wire_list(std::string_view line) -> WireList {
     const auto dash = line.find('-');
     return {
         .light = parse_integer<LightId>(line.substr(0, dash)),
@@ -39,7 +39,7 @@ constexpr auto parse_wire_list(std::string_view line) -> WireList {
     };
 }
 
-constexpr auto parse_input(std::string_view input) -> std::vector<WireList> {
+[[nodiscard]] constexpr auto parse_input(std::string_view input) -> std::vector<WireList> {
     return lines(input) | std::views::transform(parse_wire_list) | std::ranges::to<std::vector>();
 }
 
@@ -56,7 +56,8 @@ struct GridGraph {
     }
 };
 
-constexpr auto build_grid_graph(const std::vector<WireList>& wire_lists) -> GridGraph {
+[[nodiscard]] constexpr auto build_grid_graph(const std::vector<WireList>& wire_lists)
+    -> GridGraph {
     auto graph = GridGraph{};
     for (const auto& [light, neighbors] : wire_lists) {
         graph.lights.push_back(light);
@@ -86,7 +87,7 @@ constexpr auto build_grid_graph(const std::vector<WireList>& wire_lists) -> Grid
 // In an odd-sized square grid the middle light is the graph centre: the unique
 // light whose greatest distance to any other light (its eccentricity) is as
 // small as possible.
-constexpr auto find_middle_light(const GridGraph& graph) -> LightId {
+[[nodiscard]] constexpr auto find_middle_light(const GridGraph& graph) -> LightId {
     const auto eccentricity_and_light = [&graph](const LightId light) {
         return std::pair{std::ranges::max(graph.distances_from(light)), light};
     };
@@ -94,7 +95,7 @@ constexpr auto find_middle_light(const GridGraph& graph) -> LightId {
 }
 
 // Part 1: the ID of the light exactly in the middle of the grid.
-constexpr auto part1(std::string_view input) -> Result {
+[[nodiscard]] constexpr auto part1(std::string_view input) -> Result {
     return find_middle_light(build_grid_graph(parse_input(input)));
 }
 
@@ -117,10 +118,10 @@ inline constexpr std::array<Orientation, 8> square_orientations = {
     Orientation{.xx = 0,  .xy = -1, .yx = -1, .yy = 0 },
 };
 
-constexpr auto apply_orientation(
+[[nodiscard]] constexpr auto apply_orientation(
     const Orientation& orientation,
     const Coordinates& point
-) -> Coordinates {
+) noexcept -> Coordinates {
     return {
         .x = (orientation.xx * point.x) + (orientation.xy * point.y),
         .y = (orientation.yx * point.x) + (orientation.yy * point.y),
@@ -132,10 +133,10 @@ struct Placement {
     Coordinates translation;
 };
 
-constexpr auto place(
+[[nodiscard]] constexpr auto place(
     const Coordinates& point,
     const Placement&   placement
-) -> Coordinates {
+) noexcept -> Coordinates {
     return apply_orientation(placement.orientation, point) + placement.translation;
 }
 
@@ -150,7 +151,8 @@ using OrientationPins = std::array<Anchor, 3>;
 // Assigns lattice coordinates to every light, up to a rotation or reflection.
 // Two adjacent corners give the axes: with the origin at (0, 0), a light's
 // distances to those corners invert to its (row, column) position.
-constexpr auto build_lattice_coordinates(const GridGraph& graph) -> std::vector<Coordinates> {
+[[nodiscard]] constexpr auto build_lattice_coordinates(const GridGraph& graph)
+    -> std::vector<Coordinates> {
     const auto corners = graph.lights
                        | std::views::filter([&graph](const LightId light) {
                              return graph.neighbors_by_light.at(light).size() == 2;
@@ -181,7 +183,7 @@ constexpr auto build_lattice_coordinates(const GridGraph& graph) -> std::vector<
 
 // The three pinned lights determine exactly one rotation/reflection and
 // translation. Trying all eight symmetries avoids any orientation case analysis.
-constexpr auto find_placement(
+[[nodiscard]] constexpr auto find_placement(
     const std::vector<Coordinates>& coordinates,
     const OrientationPins&          pins
 ) -> std::optional<Placement> {
@@ -208,7 +210,7 @@ constexpr auto find_placement(
 
 // Locates `target_light` after rotating/flipping and translating the grid so
 // that the three pinned lights land on their requested coordinates.
-constexpr auto locate_light(
+[[nodiscard]] constexpr auto locate_light(
     std::string_view       input,
     LightId                target_light,
     const OrientationPins& pins
@@ -226,7 +228,7 @@ inline constexpr auto puzzle_orientation_pins = OrientationPins{
 };
 
 // Part 2: coordinates of light 2026 once the grid is correctly oriented.
-constexpr auto part2(std::string_view input) -> Coordinates {
+[[nodiscard]] constexpr auto part2(std::string_view input) -> Coordinates {
     return locate_light(input, 2026, puzzle_orientation_pins)
         .value_or(Coordinates{.x = -1, .y = -1});
 }
