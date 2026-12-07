@@ -1,10 +1,10 @@
 #pragma once
-#include "aoc2026/point.hpp"
-
 #include <aoc2026/core.hpp>
 #include <aoc2026/inputs/day07.hpp>
+#include <aoc2026/point.hpp>
 
 #include <algorithm>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -46,49 +46,62 @@ constexpr auto parse_signed(std::string_view str) -> i32 {
     return parse_integer<i32>(str);
 }
 
-constexpr auto parse_line(const std::string_view line) -> Instruction {
+// Parses "X,Y" coordinates, accepting an explicit '+' sign.
+constexpr auto parse_point(const std::string_view coords) -> Point<i32> {
+    const auto comma = coords.find(',');
+    if (comma == std::string_view::npos) { return {}; }
+    return {
+        .x = parse_signed(coords.substr(0, comma)),
+        .y = parse_signed(coords.substr(comma + 1)),
+    };
+}
+
+// Lines that match none of the known forms parse to an empty Instruction, which is ignored.
+constexpr auto parse_line(std::string_view line) -> Instruction {
+    line              = strip(line);
     const auto id_end = line.find(" is ");
-    const auto id     = line.substr(0, id_end);
-    const auto rest   = line.substr(id_end + 4);
+    if (id_end == std::string_view::npos) { return {}; }
+    auto id   = std::string(line.substr(0, id_end));
+    auto rest = line.substr(id_end + 4);
+
     if (rest.starts_with("at ")) {
-        const auto coords = rest.substr(3);
-        const auto comma  = coords.find(',');
-        return Instruction{
-            .id       = std::string(id),
-            .location = ExactLocation{
-                                      .location = Point<i32>{
-                    .x = parse_integer<i32>(coords.substr(0, comma)),
-                    .y = parse_integer<i32>(coords.substr(comma + 1)),
-                }, },
-        };
-    } else if (rest.starts_with('+') or rest.starts_with('-')) {
-        const auto comma = rest.find(',');
-        const auto from  = rest.find(" from ");
-        return Instruction{
-            .id       = std::string(id),
+        const auto location = parse_point(rest.substr(3));
+        return {.id = std::move(id), .location = ExactLocation{.location = location}};
+    }
+    if (rest.starts_with('+') or rest.starts_with('-')) {
+        const auto from = rest.find(" from ");
+        if (from == std::string_view::npos) { return {}; }
+        const auto offset = parse_point(rest.substr(0, from));
+        return {
+            .id       = std::move(id),
             .location = OffsetLocation{
                                        .reference_id = std::string(rest.substr(from + 6)),
-                                       .offset       = Point<i32>{
-                          .x = parse_signed(rest.substr(0, comma)),
-                          .y = parse_signed(rest.substr(comma + 1, from - comma - 1)),
-                }, },
+                                       .offset       = offset,
+                                       },
         };
-    } else if (rest.starts_with("between ")) {
+    }
+    if (rest.starts_with("between ")) {
+        rest.remove_prefix(8);
         const auto and_pos = rest.find(" and ");
-        return Instruction{
-            .id       = std::string(id),
+        if (and_pos == std::string_view::npos) { return {}; }
+        return {
+            .id       = std::move(id),
             .location = BetweenLocation{
-                                        .id1 = std::string(rest.substr(8, and_pos - 8)),
+                                        .id1 = std::string(rest.substr(0, and_pos)),
                                         .id2 = std::string(rest.substr(and_pos + 5)),
                                         },
         };
     }
-    return Instruction{};
+    return {};
 }
-// Values below this are treated as zero, to absorb floating point rounding errors.
-inline constexpr auto epsilon = 1e-9;
 
-constexpr auto is_zero(const f64 value) -> bool { return -epsilon < value and value < epsilon; }
+// Values below this are treated as zero, to absorb floating point rounding errors. An absolute
+// threshold is fine here: coefficients are small fractions and coordinates are around 1e4.
+inline constexpr auto zero_epsilon = 1e-9;
+
+constexpr auto is_zero(const f64 value) -> bool {
+    return -zero_epsilon < value and value < zero_epsilon;
+}
 
 // std::lround is not usable in constant expressions with every compiler.
 constexpr auto round_to_i32(const f64 value) -> i32 {
@@ -171,7 +184,7 @@ struct EquationSystem {
                              },
             });
         } else if (const auto* between = std::get_if<BetweenLocation>(&instruction.location)) {
-            // 2 * self - id1 - id2 = 0
+            // 2 * self - id1 - id2 = 0, built with subtract so repeated names are merged
             Equation equation{.terms = {{self, 2.0}}, .constant = {}};
             equation.subtract(1.0, {.terms = {{index_of(between->id1), 1.0}}, .constant = {}});
             equation.subtract(1.0, {.terms = {{index_of(between->id2), 1.0}}, .constant = {}});
@@ -188,9 +201,15 @@ constexpr auto eliminate(std::vector<Equation> equations) -> std::vector<Pivot> 
             const auto factor = equation.coefficient(pivot.var);
             if (!is_zero(factor)) { equation.subtract(factor, pivot.equation); }
         }
+        // Nothing left: a duplicate definition that adds no information. The input is assumed
+        // consistent, so a contradicting one (0 = non-zero constant) is ignored too.
         if (equation.terms.empty()) { continue; }
 
-        const auto [var, coef] = equation.terms.front();
+        // Partial pivoting on the largest coefficient keeps rounding errors small.
+        const auto [var, coef]
+            = *std::ranges::max_element(equation.terms, {}, [](const auto& term) {
+                  return term.second < 0.0 ? -term.second : term.second;
+              });
         equation.divide(coef);
         for (auto& pivot : pivots) {
             const auto factor = pivot.equation.coefficient(var);
@@ -225,9 +244,7 @@ constexpr auto solve(
 }
 
 constexpr auto parse_instructions(const std::string_view input) -> InstructionList {
-    return split(input, '\n')
-         | std::views::transform(parse_line)
-         | std::ranges::to<InstructionList>();
+    return lines(input) | std::views::transform(parse_line) | std::ranges::to<InstructionList>();
 }
 
 constexpr auto part1(const std::string_view input) -> Point<i32> {
@@ -256,7 +273,14 @@ inline constexpr auto line_8 = "D is between E and B";
 
 inline constexpr auto expected_result_p1 = Point<i32>{.x = 10185, .y = 13797};
 
-// Uncomment once the puzzle answers are known
+// X is only ever referenced, never defined: X = 2 * M - A
+inline constexpr auto input_p2 = R"(A is at 10,20
+M is between X and A
+M is at 14,22
+)";
+
+inline constexpr auto expected_result_p2 = Point<i32>{.x = 18, .y = 24};
+
 inline constexpr auto puzzle_expected_p1 = Point<i32>{.x = 13254, .y = 10308};
 inline constexpr auto puzzle_expected_p2 = Point<i32>{.x = 16192, .y = 19655};
 } // namespace tests
