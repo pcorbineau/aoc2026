@@ -3,7 +3,6 @@
 #include <aoc2026/inputs/day02.hpp>
 
 #include <algorithm>
-#include <cassert>
 #include <ranges>
 #include <string>
 #include <string_view>
@@ -33,7 +32,7 @@ constexpr auto distance(
     };
 }
 
-constexpr auto common(std::string_view stripped_string) -> Result {
+constexpr auto total_distance(std::string_view stripped_string) -> Result {
     if (stripped_string.empty()) { return 0; }
     const auto step = [](const auto& pair) {
         const auto [previous, current] = pair;
@@ -43,7 +42,7 @@ constexpr auto common(std::string_view stripped_string) -> Result {
          + sum(stripped_string | std::views::pairwise | std::views::transform(step));
 }
 
-constexpr auto part1(std::string_view input) -> Result { return common(strip(input)); }
+constexpr auto part1(std::string_view input) -> Result { return total_distance(strip(input)); }
 
 constexpr auto part2(std::string_view input) -> Result {
     std::string stripped{strip(input)};
@@ -52,7 +51,7 @@ constexpr auto part2(std::string_view input) -> Result {
     std::ranges::sort(stripped, [](const char a, const char b) {
         return distance(Position{0}, a).distance > distance(Position{0}, b).distance;
     });
-    return common(stripped);
+    return total_distance(stripped);
 }
 
 namespace tests {

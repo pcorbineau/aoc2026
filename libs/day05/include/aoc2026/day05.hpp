@@ -1,5 +1,6 @@
 #pragma once
 #include <aoc2026/core.hpp>
+#include <aoc2026/graph.hpp>
 #include <aoc2026/inputs/day05.hpp>
 
 #include <algorithm>
@@ -20,36 +21,26 @@ struct Instruction {
     u8        to{};    // replacement digit for Replace
 };
 
-constexpr auto parse_number(std::string_view digits) -> u8 {
-    return static_cast<u8>(
-        std::ranges::fold_left(digits, Result{0}, [](const Result value, const char digit) {
-            return (value * 10) + (digit - '0');
-        })
-    );
-}
+inline constexpr auto max_screen_value   = Result{9999};
+inline constexpr auto screen_state_count = static_cast<usize>(max_screen_value) + 1;
 
 constexpr auto replace_digits(
-    Result             value,
+    const Result       value,
     const Instruction& replace
 ) -> Result {
-    auto       replaced = Result{0};
-    auto       started  = false;
-    // The screen is at most four digits wide, so the places are unrolled.
-    const auto step     = [&](const Result place) {
-        auto digit = static_cast<u8>((value / place) % 10);
-        // Leading zeros are not part of the displayed number, so they must not
-        // be replaced (e.g. replacing 0 in 0 must leave a single 0).
-        if (started || digit != 0 || place == 1) {
-            started  = true;
-            digit    = digit == replace.value ? replace.to : digit;
-            replaced = (replaced * 10) + digit;
+    // The screen is at most four digits wide. Leading zeros are not part of
+    // the displayed number, so they must not be replaced (e.g. replacing 0 in
+    // 0 must leave a single 0): only the displayed places are visited.
+    constexpr auto places    = std::array<Result, 4>{1000, 100, 10, 1};
+    const auto     displayed = [value](const Result place) { return place <= value or place == 1; };
+    return std::ranges::fold_left(
+        places | std::views::filter(displayed),
+        Result{0},
+        [&](const Result replaced, const Result place) {
+            const auto digit = static_cast<u8>((value / place) % 10);
+            return (replaced * 10) + (digit == replace.value ? replace.to : digit);
         }
-    };
-    step(1000);
-    step(100);
-    step(10);
-    step(1);
-    return replaced;
+    );
 }
 
 // Interpret the octal digits of `value` as a decimal number (99 -> 143).
@@ -100,12 +91,12 @@ constexpr auto parse_button(std::string_view button) -> Instruction {
     if (button.starts_with("[*")) {
         return Instruction{
             .op    = Operation::Mul,
-            .value = parse_number(button.substr(2, button.size() - 3)),
+            .value = parse_integer<u8>(button.substr(2, button.size() - 3)),
         };
     } else if (button.starts_with("[/")) {
         return Instruction{
             .op    = Operation::Div,
-            .value = parse_number(button.substr(2, button.size() - 3)),
+            .value = parse_integer<u8>(button.substr(2, button.size() - 3)),
         };
     } else if (button.starts_with('[') && button.ends_with(']')) {
         const auto content = button.substr(1, button.size() - 2);
@@ -116,13 +107,13 @@ constexpr auto parse_button(std::string_view button) -> Instruction {
         } else if (const auto arrow = content.find("->"); arrow != std::string_view::npos) {
             return Instruction{
                 .op    = Operation::Replace,
-                .value = parse_number(content.substr(0, arrow)),
-                .to    = parse_number(content.substr(arrow + 2)),
+                .value = parse_integer<u8>(content.substr(0, arrow)),
+                .to    = parse_integer<u8>(content.substr(arrow + 2)),
             };
         } else {
             return Instruction{
                 .op    = Operation::Add,
-                .value = parse_number(content),
+                .value = parse_integer<u8>(content),
             };
         }
     }
@@ -130,14 +121,8 @@ constexpr auto parse_button(std::string_view button) -> Instruction {
 }
 
 constexpr auto parse_input(std::string_view input) -> ButtonList {
-    return input
-         | std::views::split(' ')
-         | std::views::filter([](const auto& button) { return !button.empty(); })
-         | std::views::transform([](const auto& button) {
-               return parse_button(
-                   std::string_view(&*button.begin(), std::ranges::distance(button))
-               );
-           })
+    return split(input, ' ')
+         | std::views::transform(parse_button)
          // Nop means "no press". Keeping it as a button would duplicate sequences,
          // because the empty sequence already represents doing nothing.
          | std::views::filter([](const Instruction& instruction) {
@@ -145,9 +130,6 @@ constexpr auto parse_input(std::string_view input) -> ButtonList {
            })
          | std::ranges::to<ButtonList>();
 }
-
-inline constexpr auto max_screen_value   = Result{9999};
-inline constexpr auto screen_state_count = static_cast<usize>(max_screen_value) + 1;
 
 // Apply one button. A press that would overflow the four-digit screen is ignored.
 constexpr auto apply_button(
@@ -164,48 +146,22 @@ constexpr auto apply_button(
 //
 // A breadth-first search expands each reachable value exactly once, which is
 // better than repeatedly re-applying the buttons to values seen in earlier
-// rounds. The queue is a fixed array because there are at most 10,000 values.
+// rounds.
 constexpr auto sum_reachable(
-    const ButtonList&  buttons,
-    std::optional<int> max_presses
+    const ButtonList&        buttons,
+    const std::optional<i32> max_presses
 ) -> Result {
-    std::array<bool, screen_state_count>   visited{};
-    std::array<Result, screen_state_count> queue{};
-    std::array<int, screen_state_count>    presses{};
-
-    auto head = usize{0};
-    auto tail = usize{0};
-
-    visited.at(0)    = true;
-    queue.at(tail++) = Result{0};
-
-    // One queue entry per reachable value. Returning true stops the search
-    // once every queued value has been expanded.
-    const auto drain = [&](const usize /*unused*/) {
-        if (head == tail) { return true; }
-
-        const auto value = queue.at(head++);
-        const auto depth = presses.at(static_cast<usize>(value));
-        if (max_presses.has_value() && depth >= *max_presses) { return false; }
-
-        std::ranges::for_each(buttons, [&](const Instruction& button) {
-            const auto next  = apply_button(value, button);
-            const auto index = static_cast<usize>(next);
-            if (!visited.at(index)) {
-                visited.at(index) = true;
-                presses.at(index) = depth + 1;
-                queue.at(tail++)  = next;
-            }
-        });
-        return false;
+    const auto next_values = [&buttons](const usize value) {
+        return buttons | std::views::transform([value](const Instruction& button) {
+                   return apply_button(static_cast<Result>(value), button);
+               });
     };
-
-    [[maybe_unused]] const auto drained = std::ranges::any_of(std::views::iota(usize{0}), drain);
-
+    const auto presses = bfs_distances(screen_state_count, next_values, 0, max_presses);
     return sum(
-        std::views::iota(usize{0}, screen_state_count)
-        | std::views::filter([&](const usize value) { return visited.at(value); })
-        | std::views::transform([](const usize value) { return static_cast<Result>(value); })
+        std::views::iota(Result{0}, static_cast<Result>(screen_state_count))
+        | std::views::filter([&presses](const Result value) {
+              return presses.at(static_cast<usize>(value)) != unreached;
+          })
     );
 }
 

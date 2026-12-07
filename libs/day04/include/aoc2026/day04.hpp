@@ -40,11 +40,9 @@ constexpr auto fewest_instructions(const R& barcode) -> Result {
 }
 
 constexpr auto part1(std::string_view input) -> Result {
-    return sum(
-        input | split_lines | remove_empty_lines | std::views::transform([](const auto& barcode) {
-            return fewest_instructions(barcode);
-        })
-    );
+    return sum(lines(input) | std::views::transform([](const std::string_view barcode) {
+                   return fewest_instructions(barcode);
+               }));
 }
 
 constexpr auto part2(std::string_view input) -> Result {
