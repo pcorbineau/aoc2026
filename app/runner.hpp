@@ -29,7 +29,7 @@ using Result = std::expected<T, RunnerError>;
     case RunnerError::InvalidDay:    return "Invalid day. Day must be between 1 and 25.";
     case RunnerError::InputNotFound: return "Failed to open input file.";
     }
-    return "Unknown error";
+    std::unreachable();
 }
 
 [[nodiscard]] inline auto parse_args(const std::span<const char* const> args) -> Result<Day> {
