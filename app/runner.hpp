@@ -90,7 +90,7 @@ using SolverFn = std::string (*)(
 // Variable template so it is only instantiated where it is used (in main),
 // after every AOC_DAY specialization has been declared.
 template <aoc2026::usize Count = 25>
-constexpr auto solvers = []<aoc2026::usize... Is>(std::index_sequence<Is...>) {
+constexpr auto solvers = []<aoc2026::usize... Is>(std::index_sequence<Is...>) consteval {
     return std::array<SolverFn, sizeof...(Is)>{
         +[](Part part, std::string_view input) -> std::string {
             return Solver<static_cast<Day>(Is) + 1>{}(part, input);
