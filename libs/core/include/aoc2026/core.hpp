@@ -4,8 +4,8 @@
 
 #include <algorithm>
 #include <charconv>
+#include <concepts>
 #include <functional>
-#include <iterator>
 #include <memory>
 #include <ranges>
 #include <string_view>
@@ -14,23 +14,37 @@
 namespace aoc2026 {
 using Result = i64;
 
-constexpr auto split_lines = std::views::split('\n');
-
-constexpr auto remove_empty_lines
-    = std::views::filter([](const auto& rng) { return !std::ranges::empty(rng); });
-
-template <typename T>
-constexpr auto to_integer = std::views::transform([](const auto& rng) {
-    T value{};
-    std::from_chars(
-        std::to_address(std::ranges::begin(rng)),
-        std::to_address(std::ranges::end(rng)),
-        value
-    );
-    return value;
+// Turns any contiguous range of characters (e.g. a std::views::split chunk)
+// into a std::string_view.
+constexpr auto to_string_view = std::views::transform([](const auto& rng) {
+    return std::string_view{std::ranges::begin(rng), std::ranges::end(rng)};
 });
 
-constexpr auto strip(std::string_view str) -> std::string_view {
+constexpr auto remove_empty
+    = std::views::filter([](const std::string_view str) { return !str.empty(); });
+
+// Non-empty fields of `input` separated by `delimiter`, as string views.
+constexpr auto split(
+    const std::string_view input,
+    const char             delimiter
+) {
+    return input | std::views::split(delimiter) | to_string_view | remove_empty;
+}
+
+// Non-empty lines of `input`, as string views.
+constexpr auto lines(const std::string_view input) { return split(input, '\n'); }
+
+template <std::integral T>
+constexpr auto parse_integer(const std::string_view str) -> T {
+    T value{};
+    std::from_chars(std::to_address(str.begin()), std::to_address(str.end()), value);
+    return value;
+}
+
+template <std::integral T>
+constexpr auto to_integer = std::views::transform(parse_integer<T>);
+
+constexpr auto strip(const std::string_view str) -> std::string_view {
     constexpr auto pattern = " \t\n\r\f\v";
     const auto     first   = str.find_first_not_of(pattern);
     if (first == std::string_view::npos) { return ""; }
@@ -52,6 +66,11 @@ constexpr auto index_of(
 template <typename T = Result>
 constexpr auto sum(std::ranges::input_range auto&& rng) -> T {
     return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{0}, std::plus{});
+}
+
+template <typename T = Result>
+constexpr auto product(std::ranges::input_range auto&& rng) -> T {
+    return std::ranges::fold_left(std::forward<decltype(rng)>(rng), T{1}, std::multiplies{});
 }
 
 } // namespace aoc2026

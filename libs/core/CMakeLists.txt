@@ -4,6 +4,8 @@ target_sources(
     core
     INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/core.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/graph.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/point.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/types.hpp
 )
 target_include_directories(core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)

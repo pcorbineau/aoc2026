@@ -11,14 +11,11 @@
 namespace aoc2026::day01 {
 
 constexpr auto parse_input(std::string_view input) -> std::vector<Result> {
-    return input
-         | split_lines
-         | remove_empty_lines
-         | to_integer<Result>
-         | std::ranges::to<std::vector>();
+    return lines(input) | to_integer<Result> | std::ranges::to<std::vector>();
 }
 
-constexpr auto common(
+// Product of the 3 values whose frequency ranks first according to `comparator`
+constexpr auto product_of_top_frequencies(
     std::string_view input,
     auto&&           comparator
 ) -> Result {
@@ -43,18 +40,14 @@ constexpr auto common(
         std::forward<decltype(comparator)>(comparator),
         &std::pair<Result, usize>::second
     );
-    return std::ranges::fold_left(
-        counts | std::views::take(MAX_COUNT_SORTED) | std::views::keys,
-        Result{1},
-        std::multiplies{}
-    );
+    return product(counts | std::views::take(MAX_COUNT_SORTED) | std::views::keys);
 }
 
 constexpr auto part1(std::string_view input) -> Result {
-    return common(input, std::ranges::greater{});
+    return product_of_top_frequencies(input, std::ranges::greater{});
 }
 constexpr auto part2(std::string_view input) -> Result {
-    return common(input, std::ranges::less{});
+    return product_of_top_frequencies(input, std::ranges::less{});
 }
 
 namespace tests {
