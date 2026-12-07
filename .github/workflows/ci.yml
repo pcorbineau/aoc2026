@@ -42,7 +42,7 @@ jobs:
         run: clang-format --dry-run --Werror $(git ls-files 'app/*.cpp' 'app/*.hpp' 'libs/*.cpp' 'libs/*.hpp')
 
       - name: gersemi
-        run: gersemi --check CMakeLists.txt app/CMakeLists.txt libs/CMakeLists.txt cmake/*.cmake
+        run: gersemi --check CMakeLists.txt app/CMakeLists.txt libs/CMakeLists.txt libs/*/CMakeLists.txt cmake/*.cmake
 
       - name: ruff
         run: ruff format --check scripts
