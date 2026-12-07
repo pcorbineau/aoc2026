@@ -1,4 +1,9 @@
 add_library({{name}} INTERFACE)
 target_sources({{name}} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include/aoc2026/{{name}}.hpp)
 target_include_directories({{name}} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries({{name}} INTERFACE core inputs)
+target_link_libraries(
+    {{name}}
+    INTERFACE
+        core
+        inputs
+)
