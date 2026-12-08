@@ -3,9 +3,10 @@
 #include <aoc2026/inputs/day08.hpp>
 
 #include <algorithm>
-#include <numeric>
+#include <bit>
+#include <ranges>
+#include <string>
 #include <string_view>
-#include <vector>
 
 namespace aoc2026::day08 {
 
@@ -29,86 +30,59 @@ constexpr auto parse_input(std::string_view input) -> Password {
     return Password{.seed = seed, .start = start, .length = len};
 }
 
-constexpr auto algorithm_step(
-    const std::string_view input,
-    const usize            step
-) -> std::string {
-    std::string result{input};
-    const auto  len    = step;
-    auto        substr = result.substr(step - 1, len);
-    std::ranges::reverse(substr);
-    result += substr;
-    return result;
-}
-
-constexpr auto algorithm(const Password& password) -> std::string {
-    const auto  minimal_len = password.start + password.length;
-    std::string output{password.seed};
-    for (usize step = 1; output.length() < minimal_len; ++step) {
-        output = algorithm_step(output, step);
-    }
-    return output.substr(password.start - 1, password.length);
-}
-
-// Resolves characters without building the string: each step k appends
-// reverse(output[k-1, k-1+len)), so any position maps back to an earlier one
-// until it lands in the seed.
+// Each step k appends reverse(output[k-1, 2k-1)). With a seed of n >= 2
+// characters no step is ever clamped, so the length after step k is n + k(k+1)/2
+// and any position maps back to an earlier one until it lands in the seed.
 class LazyOutput {
   public:
-    constexpr explicit LazyOutput(std::string_view seed) : seed_{seed} {
-        // Simulate the first steps exactly (appended length may be clamped);
-        // once length >= 2k - 1 every later step appends exactly k chars.
-        usize length = seed.size();
-        lengths_.push_back(length); // lengths_[k] = length after step k
-        for (usize step = 1;; ++step) {
-            if (length >= (2 * step) - 1 && step > 1) { break; }
-            length += std::min(step, length - (step - 1));
-            lengths_.push_back(length);
-        }
-    }
+    constexpr explicit LazyOutput(std::string_view seed) : seed_{seed} {}
 
     [[nodiscard]] constexpr auto at(usize pos) const -> char {
-        while (pos >= seed_.size()) {
-            const auto step   = step_containing(pos);
-            const auto before = length_after(step - 1);
-            const auto len    = length_after(step) - before;
-            pos               = (step - 1) + (len - 1 - (pos - before));
-        }
-        return seed_.at(pos);
+        // A 1-character seed only ever repeats itself.
+        if (seed_.size() == 1) { return seed_.front(); }
+        // Each map-back shrinks pos to about sqrt(2 * pos): 64 rounds is far
+        // more than any usize needs, and positions in the seed stay put.
+        constexpr usize max_rounds = 64;
+        const auto      source     = std::ranges::fold_left(
+            std::views::iota(usize{0}, max_rounds),
+            pos,
+            [this](const usize p, usize /*round*/) { return p < seed_.size() ? p : map_back(p); }
+        );
+        return seed_.at(source);
     }
 
   private:
     [[nodiscard]] constexpr auto length_after(usize step) const -> usize {
-        const auto m = lengths_.size() - 1;
-        if (step <= m) { return lengths_.at(step); }
-        return lengths_.back() + (step * (step + 1) / 2) - (m * (m + 1) / 2);
+        return seed_.size() + (step * (step + 1) / 2);
     }
 
     // Smallest step whose resulting length exceeds pos.
     [[nodiscard]] constexpr auto step_containing(usize pos) const -> usize {
-        usize lo = 1;
-        usize hi = 1;
-        while (length_after(hi) <= pos) { hi *= 2; }
-        while (lo < hi) {
-            const auto mid = std::midpoint(lo, hi);
-            if (length_after(mid) > pos) {
-                hi = mid;
-            } else {
-                lo = mid + 1;
-            }
-        }
-        return lo;
+        // step^2 / 2 > pos once step > sqrt(2 * pos): stays far from overflow.
+        const auto shift = (static_cast<usize>(std::bit_width(pos)) / 2) + 1;
+        const auto upper = usize{1} << shift;
+        return *std::ranges::partition_point(
+            std::views::iota(usize{1}, upper + 1),
+            [this, pos](const usize step) { return length_after(step) <= pos; }
+        );
     }
 
-    std::string_view   seed_;
-    std::vector<usize> lengths_;
+    // Position this character was copied from (always earlier).
+    [[nodiscard]] constexpr auto map_back(usize pos) const -> usize {
+        const auto step   = step_containing(pos);
+        const auto before = length_after(step - 1);
+        return (step - 1) + (step - 1 - (pos - before));
+    }
+
+    std::string_view seed_;
 };
 
 constexpr auto fast_algorithm(const Password& password) -> std::string {
     const LazyOutput output{password.seed};
-    std::string      result;
-    for (usize i = 0; i < password.length; ++i) { result += output.at(password.start - 1 + i); }
-    return result;
+    const auto       first = password.start - 1;
+    return std::views::iota(first, first + password.length)
+         | std::views::transform([&output](const usize pos) { return output.at(pos); })
+         | std::ranges::to<std::string>();
 }
 
 constexpr auto part1(std::string_view input) -> std::string {
