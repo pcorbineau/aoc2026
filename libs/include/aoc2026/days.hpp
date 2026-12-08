@@ -7,3 +7,4 @@
 #include <aoc2026/day05.hpp>
 #include <aoc2026/day06.hpp>
 #include <aoc2026/day07.hpp>
+#include <aoc2026/day08.hpp>
